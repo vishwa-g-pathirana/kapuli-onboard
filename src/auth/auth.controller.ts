@@ -1,4 +1,3 @@
-// src/auth/auth.controller.ts
 import {
   Controller,
   Post,
@@ -21,7 +20,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 import { RegisterDto } from './dto/register-user.dto';
 import { LoginDto } from './dto/login-user.dto';
 import { Request } from 'express';
-import { JwtPayload } from './jwt.strategy'; // Import your payload interface
+import { JwtPayload } from './jwt.strategy';
 
 @ApiTags('Auth')
 @Controller('auth')
