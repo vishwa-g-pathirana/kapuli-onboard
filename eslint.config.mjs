@@ -11,6 +11,7 @@ export default tseslint.config(
       'node_modules',
       '.eslintrc.js',
       'eslint.config.mjs',
+      'package-lock.json'
     ],
   },
   eslint.configs.recommended,

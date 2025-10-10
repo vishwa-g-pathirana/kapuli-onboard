@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { Module, Logger } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from './user/user.module';
 import { DataSource } from 'typeorm';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -22,30 +23,37 @@ import { DataSource } from 'typeorm';
           synchronize: false, // ✅ never auto-create tables
         };
 
-        // Create a temporary DataSource just to test connection
+        const logger = new Logger('Database');
         const dataSource = new DataSource(options);
+
         try {
           await dataSource.initialize();
-          console.log('✅ Connected to DB:', {
-            host: options.host,
-            port: options.port,
-            database: options.database,
-            user: options.username,
-          });
+          logger.log(`✅ Connected to DB: ${options.host}:${options.port}/${options.database}`);
 
-          const res = await dataSource.query('SELECT current_database() as db, current_schema() as schema;');
-          console.log('📌 Verified:', res[0]);
+          // Type-safe query result
+          const res: Array<{ db: string; schema: string }> = await dataSource.query(
+            'SELECT current_database() as db, current_schema() as schema;',
+          );
+
+          if (res.length > 0) {
+            logger.log(`📌 Verified DB: ${res[0].db}, Schema: ${res[0].schema}`);
+          }
 
           await dataSource.destroy(); // close test connection
-        } catch (err) {
-          console.error('❌ Database connection failed:', err.message);
-          throw err; // fail fast
+        } catch (err: unknown) {
+          if (err instanceof Error) {
+            logger.error(`❌ Database connection failed: ${err.message}`);
+          } else {
+            logger.error('❌ Database connection failed: Unknown error');
+          }
+          throw err;
         }
 
         return options;
       },
     }),
     UserModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

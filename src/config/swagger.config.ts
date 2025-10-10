@@ -6,6 +6,6 @@ export const swaggerConfig = new DocumentBuilder()
   .setVersion('1.0')
   .addBearerAuth(
     { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
-    'access-token', // optional custom name
+    'Authorization', // optional custom name
   )
   .build();
