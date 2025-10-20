@@ -21,6 +21,7 @@ import { RegisterDto } from './dto/register-user.dto';
 import { LoginDto } from './dto/login-user.dto';
 import { Request } from 'express';
 import { JwtPayload } from './jwt.strategy';
+import { seconds, SkipThrottle, Throttle } from '@nestjs/throttler';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -32,6 +33,11 @@ export class AuthController {
     status: 201,
     description: 'User registered successfully',
     type: ResponseDto,
+  })
+  @Throttle({
+    short: { limit: 2, ttl: seconds(1) },
+    medium: { limit: 5, ttl: seconds(10) },
+    long: { limit: 20, ttl: seconds(60) },
   })
   @Post('register')
   async register(@Body() body: RegisterDto) {
@@ -49,6 +55,11 @@ export class AuthController {
     status: 200,
     description: 'User logged in successfully',
     type: ResponseDto,
+  })
+  @Throttle({
+    short: { limit: 2, ttl: seconds(1) },
+    medium: { limit: 5, ttl: seconds(10) },
+    long: { limit: 20, ttl: seconds(60) },
   })
   @Post('login')
   async login(@Body() body: LoginDto) {
@@ -106,6 +117,7 @@ export class AuthController {
     type: ResponseDto,
   })
   @UseGuards(JwtAuthGuard)
+  @SkipThrottle({ default: true })
   @Get('protected')
   protectedRoute(@Req() req: Request & { user?: JwtPayload }): ResponseDto {
     const user = req.user ?? null;
